@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Поймай убегающего бота!</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #111;
+      overflow: hidden;
+    }
+
+    #player, #enemy {
+      position: absolute;
+      top: 100px;
+      left: 100px;
+      font-size: 40px;
+      font-weight: bold;
+      color: white;
+      user-select: none;
+    }
+
+
+    #gameOver {
+      position: absolute;
+      top: 40%;
+      left: 35%;
+      font-size: 40px;
+      color: white;
+      display: none;
+      font-family: sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="player">😺</div>
+  <div id="enemy">🐶</div>
+  <div id="gameOver">🎯 ТЫ ПОЙМАЛ БОТА!</div>
+
+  <script>
+    // Начальные координаты
+    let playerX = 400;
+    let playerY = 300;
+    let enemyX = 100;
+    let enemyY = 100;
+
+    // Скорости
+    const enemySpeed = 15; // твоя скорость
+    const playerSpeed = 3; // скорость бота
+
+    // Элементы
+    const player = document.getElementById('player');
+    const enemy = document.getElementById('enemy');
+    const gameOverText = document.getElementById('gameOver');
+
+    // Управление — теперь ты управляешь врагом (красным квадратом)
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowUp') enemyY -= enemySpeed;
+      if (event.key === 'ArrowDown') enemyY += enemySpeed;
+      if (event.key === 'ArrowLeft') enemyX -= enemySpeed;
+      if (event.key === 'ArrowRight') enemyX += enemySpeed;
+
+      updateEnemyPosition();
+    });
+
+    // Обновление позиций
+    function updateEnemyPosition() {
+      enemy.style.left = enemyX + 'px';
+      enemy.style.top = enemyY + 'px';
+    }
+
+    function updatePlayerPosition() {
+      player.style.left = playerX + 'px';
+      player.style.top = playerY + 'px';
+    }
+
+    // Бот убегает от тебя
+    const gameLoop = setInterval(() => {
+      // Движение от врага
+      if (playerX < enemyX) playerX -= playerSpeed;
+      if (playerX > enemyX) playerX += playerSpeed;
+      if (playerY < enemyY) playerY -= playerSpeed;
+      if (playerY > enemyY) playerY += playerSpeed;
+
+      updatePlayerPosition();
+
+      // Проверка столкновения
+      if (isColliding(player, enemy)) {
+        gameOverText.style.display = 'block';
+        clearInterval(gameLoop);
+      }
+    }, 50);
+
+    // Проверка столкновения
+    function isColliding(a, b) {
+      const aRect = a.getBoundingClientRect();
+      const bRect = b.getBoundingClientRect();
+
+      return !(
+        aRect.top > bRect.bottom ||
+        aRect.bottom < bRect.top ||
+        aRect.left > bRect.right ||
+        aRect.right < bRect.left
+      );
+    }
+
+    updateEnemyPosition();
+    updatePlayerPosition();
+  </script>
+</body>
+</html>
